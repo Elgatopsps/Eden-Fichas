@@ -21797,6 +21797,7 @@ html:root:root:root:root #navDrawer .sync[data-s=local]>span::after{content:"Sal
         if (!c) return;
         const f = c.f || {}, name = String(f.personagem || "Sem nome").trim(), sob = String(f.classe || "").trim() === "Sobrevivente";
         const cls = [f.classe, sob ? f.perfil : f.trilha].filter(Boolean).join(" · ") || "Sem classe definida";
+        if (name === "Mestre") { const m = '<i aria-hidden="true">M</i><small>Mesa do mestre</small><b>Mestre</b>'; m !== last && (hero.innerHTML = last = m); return; }
         const st = k => { const o = c[k] || {}; return "<span><em>" + esc((o.a ?? "—") + "/" + (o.m ?? o.max ?? "—")) + "</em>" + k.toUpperCase() + "</span>"; };
         const h = '<i aria-hidden="true">' + esc(name.charAt(0).toUpperCase()) + "</i><small>" + esc(cls) + "</small><b>" + esc(name) + "</b><p>" + st("pv") + st("pd") + "</p>";
         h !== last && (hero.innerHTML = last = h);
@@ -21816,5 +21817,63 @@ html:root:root:root:root #navDrawer .navlist::-webkit-scrollbar{display:none}
 html:root:root:root:root #navDrawer .navitem{flex:0 1 47px;min-height:28px;padding-block:0}
 html:root:root:root:root #navDrawer .navtools .gear{width:clamp(36px,6dvh,47px);height:clamp(36px,6dvh,47px)}
 }
+</style>
+<style id="lateral-mestre-css">
+#navMestre{display:none}
+@media screen and (hover:hover) and (pointer:fine) and (min-width:900px){
+html:root:root:root:root #navDrawer.lat-mestre .navlist{display:none}
+html:root:root:root:root #navDrawer.lat-mestre #navHero{border-top-color:#5b82c6}
+html:root:root:root:root #navDrawer.lat-mestre #navHero small{color:#8fabe0}
+html:root:root:root:root #navDrawer.lat-mestre #charBtn{background:#5b82c6}
+html:root:root:root:root #navDrawer.lat-mestre #charBtn::after{color:#0d1016}
+html:root:root:root:root #navDrawer.lat-mestre #navMestre button[aria-current=true]{background:#1b2333;border-left-color:#5b82c6}
+html:root:root:root:root #navDrawer.lat-mestre #navMestre{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}
+html:root:root:root:root #navDrawer.lat-mestre #navHero b{font-size:28px;display:block}
+html:root:root:root:root #navDrawer.lat-mestre #charBtn::after{content:"← Trocar ficha"}
+html:root:root:root:root #navDrawer #navMestre button{flex:0 1 47px;min-height:30px;padding:0 24px;border:0;border-left:4px solid transparent;background:none;color:#f0ece0;font:700 17px Bitter,serif;text-align:left;cursor:pointer}
+html:root:root:root:root #navDrawer #navMestre button:hover{background:#231b1a}
+html:root:root:root:root #navDrawer #navMestre button[aria-current=true]{background:#2c1e1d;border-left-color:#df564c}
+html:root:root:root:root #navDrawer #navMestre button[data-mst=a]{margin-top:auto;border-top:1px solid #252a2a}
+}
+</style>
+<script id="lateral-mestre-js">
+(() => {
+    const items = [["c", "Combate"], ["Iniciativa", "Iniciativa"], ["Inimigos", "Inimigos"], ["NPCs", "NPCs"], ["Jogadores", "Jogadores"], ["a", "Ajustes"]];
+    const box = document.createElement("nav");
+    box.id = "navMestre", box.setAttribute("aria-label", "Mesa do mestre");
+    box.innerHTML = items.map(i => '<button type="button" data-mst="' + i[0] + '">' + i[1] + "</button>").join("");
+    const bloco = b => document.querySelector('[data-ms="bk"][data-b="' + b + '"]');
+    box.addEventListener("click", e => {
+        const k = e.target.dataset.mst;
+        if (!k) return;
+        const b = bloco(k === "a" ? "a" : "c");
+        b && b.click();
+        if (k.length === 1) return void window.scrollTo(0, 0);
+        const t = [...document.querySelectorAll("section.panel > .bar > span:first-child")].find(x => x.textContent.trim().startsWith(k));
+        t && t.closest("section").scrollIntoView({ block: "start" });
+    });
+    setInterval(() => {
+        const d = document.getElementById("navDrawer"), list = d && d.querySelector(".navlist");
+        if (!list) return;
+        let c = null; try { c = window.edenCur(); } catch { }
+        const gm = !!c && !!c.f && String(c.f.personagem || "").trim() === "Mestre";
+        d.classList.toggle("lat-mestre", gm);
+        document.documentElement.classList.toggle("lat-gm", gm);
+        list.nextElementSibling !== box && list.after(box);
+        const on = bloco("a") && bloco("a").classList.contains("on") ? "a" : "c";
+        box.querySelectorAll("button").forEach(x => x.setAttribute("aria-current", x.dataset.mst === on));
+    }, 250);
+})();
+</script>
+<style id="mestre-azul-css">
+html.lat-gm:root:root:root:root :is(#rollDlg,#rollDlg .modal){--red:#4a6fb5;--red-ink:#8fabe0;--hdr-accent:#4a6fb5}
+html.lat-gm:root:root:root:root body #rollFab{background:#4a6fb5!important}
+html.lat-gm:root:root:root:root body #mBar #mRoll{background:#4a6fb5}
+html.lat-gm:root:root:root:root body #rollAgain{border-left-color:#5b82c6}
+html.lat-gm:root:root:root:root body #mBar button[aria-current=page]{border-top-color:#5b82c6;background:#1b2333}
+html.lat-gm:root:root:root:root body #mMore{border-top-color:#5b82c6}
+html.lat-gm:root:root:root:root body #mMore>button[aria-current=page]{background:#1b2333;box-shadow:inset 4px 0 #5b82c6}
+html.lat-gm:root:root:root:root #rollDlg #rollBody :is(.rnTipo button[aria-pressed=true],.rnDie.on button:first-child,.rnGo,.rdtabs button[aria-selected=true]){background:#4a6fb5!important;border-color:#5b82c6;color:#fff}
+html.lat-gm:root:root:root:root #rollDlg #rollBody .rdhead h2{background-color:#4a6fb5}
 </style>
 </body></html>
